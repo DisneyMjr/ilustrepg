@@ -1,3 +1,5 @@
+import { normalizeCnpj } from './brazil.js';
+
 /**
  * Builds a BR Code (Pix static QR payload) for a single checkout attempt.
  * The returned string can be rendered with the existing QR encoder.
@@ -89,4 +91,24 @@ export function buildPixStaticQrPayload(options) {
   ].join('');
 
   return fields + calculatePixCrc16(fields);
+}
+
+/**
+ * Builds the Ilustre receiver's Pix payload using its CNPJ as the Pix key.
+ * The CNPJ and the merchant account name/city must come from trusted server configuration.
+ * @param {{
+ *   cnpj: string,
+ *   amountCents: bigint | number | string,
+ *   merchantName: string,
+ *   merchantCity: string,
+ *   txid: string
+ * }} options
+ * @returns {string}
+ */
+export function buildIlustrePixStaticQrPayload(options) {
+  if (!options || typeof options !== 'object') throw new Error('Pix charge details are required.');
+  return buildPixStaticQrPayload({
+    ...options,
+    pixKey: normalizeCnpj(options.cnpj)
+  });
 }
