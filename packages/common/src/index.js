@@ -1,6 +1,7 @@
 export * from './enums.js';
 export * from './state-transitions.js';
 export * from './money.js';
+export * from './brazil.js';
 export * from './crypto.js';
 export * from './observation.js';
 export * from './upi.js';
