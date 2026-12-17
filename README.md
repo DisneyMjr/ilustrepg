@@ -1,3 +1,7 @@
+> **IlustrePG | adaptação brasileira em planejamento**
+>
+> Este fork ainda contém a base experimental YouPI-PG, direcionada a UPI/INR na Índia. **Não oferece integração Pix/BRL pronta e não deve ser conectado a pagamentos reais.** O plano para adaptação está em [docs/BRASIL_PIX_ADAPTATION.md](docs/BRASIL_PIX_ADAPTATION.md). Atribuição e avisos do projeto original permanecem preservados.
+
 <div align="center">
 
 ```

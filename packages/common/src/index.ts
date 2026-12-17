@@ -1,5 +1,8 @@
 export * from './enums.js';
 export * from './money.js';
+export * from './brazil.js';
+export * from './pix.js';
+export type { PixProvider, PixCreateChargeInput, PixCreateChargeResult, PixWebhookEvent, PixPaymentStatus } from './pix-provider.js';
 export * from './crypto.js';
 export * from './observation.js';
 export * from './upi.js';
