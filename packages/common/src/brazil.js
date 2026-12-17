@@ -1,5 +1,6 @@
 /**
- * Brazilian money helpers. Financial arithmetic stays in integer centavos.
+ * Brazilian money and identifier helpers.
+ * Financial arithmetic stays in integer centavos.
  * API input accepts canonical decimal strings (1234.56) and pt-BR strings (1.234,56).
  */
 
@@ -52,6 +53,46 @@ export function formatBRL(value) {
   const fraction = (cents % 100n).toString().padStart(2, '0');
   const formattedWhole = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(whole);
   return `R$\u00a0${formattedWhole},${fraction}`;
+}
+
+/**
+ * Normalizes a numeric or alphanumeric Brazilian CNPJ and verifies its check digits.
+ * Since July 2026, newly issued CNPJs may contain letters in the first 12 positions.
+ * @param {string | number} value
+ * @returns {string}
+ */
+export function normalizeCnpj(value) {
+  const cnpj = String(value ?? '').trim().toUpperCase().replace(/[.\/\-\s]/g, '');
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj) || /^(.)\1{13}$/.test(cnpj)) {
+    throw new Error('CNPJ inválido. Informe as 14 posições do CNPJ.');
+  }
+
+  const digit = (input, weights) => {
+    const sum = [...input].reduce((total, character, index) => {
+      return total + (character.charCodeAt(0) - 48) * weights[index];
+    }, 0);
+    const remainder = sum % 11;
+    return remainder < 2 ? 0 : 11 - remainder;
+  };
+  const first = digit(cnpj.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  const second = digit(cnpj.slice(0, 12) + first, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  if (cnpj.slice(-2) !== `${first}${second}`) {
+    throw new Error('Os dígitos verificadores do CNPJ não conferem.');
+  }
+  return cnpj;
+}
+
+/**
+ * @param {string | number} value
+ * @returns {boolean}
+ */
+export function isValidCnpj(value) {
+  try {
+    normalizeCnpj(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
